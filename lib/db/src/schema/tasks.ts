@@ -1,6 +1,6 @@
-import { mysqlTable, text, timestamp, varchar, int } from "drizzle-orm/mysql-core";
+import { pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
-export const tasksTable = mysqlTable("tasks", {
+export const tasksTable = pgTable("tasks", {
   id: varchar("id", { length: 36 }).primaryKey(),
   title: varchar("title", { length: 180 }).notNull(),
   description: text("description").notNull(),
@@ -14,8 +14,8 @@ export const tasksTable = mysqlTable("tasks", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const taskHistoryTable = mysqlTable("task_history", {
-  id: int("id").autoincrement().primaryKey(),
+export const taskHistoryTable = pgTable("task_history", {
+  id: serial("id").primaryKey(),
   taskId: varchar("task_id", { length: 36 }).notNull(),
   actorId: varchar("actor_id", { length: 36 }).notNull(),
   status: varchar("status", { length: 20 }).notNull(),
