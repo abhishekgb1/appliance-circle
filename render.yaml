@@ -16,7 +16,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_SSL
-        sync: false
+        value: "true"
       - key: FIRST_CUSTOMER_DISCOUNT_PERCENT
         value: "10"
       - key: FIRST_CUSTOMER_DISCOUNT_CAP_INR
