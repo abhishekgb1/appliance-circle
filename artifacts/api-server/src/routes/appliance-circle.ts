@@ -288,11 +288,11 @@ const legacyDemoCustomers = [
 ] as const;
 
 const legacySeededBookings = [
-  ["Maya Patel", "Washing machine", "Won't drain after a cycle", "14 Lakeview Road", "2026-09-04", "9:00 AM – 11:00 AM"],
-  ["Arjun Rao", "Refrigerator", "Not cooling evenly", "22 Palm Grove", "2026-09-04", "1:00 PM – 3:00 PM"],
-  ["Sana Iyer", "Air conditioner", "Making a loud rattling sound", "8 Orchard Avenue", "2026-09-03", "4:00 PM – 6:00 PM"],
-  ["Kabir Singh", "Dishwasher", "Water pooling at the bottom", "91 Green Park", "2026-09-02", "11:00 AM – 1:00 PM"],
-  ["Neha Verma", "Plumbing service", "Kitchen sink is leaking under the cabinet", "33 Riverside Lane", "2026-09-05", "9:00 AM – 11:00 AM"],
+  ["Maya Patel", "Washing machine", "Won't drain after a cycle", "14 Lakeview Road", "2026-09-04", "9:00 AM â€“ 11:00 AM"],
+  ["Arjun Rao", "Refrigerator", "Not cooling evenly", "22 Palm Grove", "2026-09-04", "1:00 PM â€“ 3:00 PM"],
+  ["Sana Iyer", "Air conditioner", "Making a loud rattling sound", "8 Orchard Avenue", "2026-09-03", "4:00 PM â€“ 6:00 PM"],
+  ["Kabir Singh", "Dishwasher", "Water pooling at the bottom", "91 Green Park", "2026-09-02", "11:00 AM â€“ 1:00 PM"],
+  ["Neha Verma", "Plumbing service", "Kitchen sink is leaking under the cabinet", "33 Riverside Lane", "2026-09-05", "9:00 AM â€“ 11:00 AM"],
 ] as const;
 
 const toBookingResponse = (booking: BookingRow) =>
@@ -319,7 +319,7 @@ async function ensureSeeded(): Promise<void> {
         eq(bookingsTable.address, address),
         eq(bookingsTable.issue, service),
         eq(bookingsTable.applianceType, service.startsWith("Plumbing") ? "Plumbing service" : service),
-        eq(bookingsTable.timeSlot, "9:00 AM – 11:00 AM"),
+        eq(bookingsTable.timeSlot, "9:00 AM â€“ 11:00 AM"),
       )),
       ...legacySeededBookings.map(([customerName, applianceType, issue, address, serviceDate, timeSlot]) => and(
         eq(bookingsTable.customerName, customerName),
@@ -524,7 +524,7 @@ router.post("/bookings", requireUser, async (req, res): Promise<void> => {
       estimatedTotal: null,
       commission: 0,
     })
-    .$returningId();
+    .returning({ id: bookingsTable.id });
   const [booking] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, id));
   res.status(201).json(toBookingResponse(booking));
 });
@@ -585,7 +585,7 @@ router.post("/technicians", requireAdmin, async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [{ id }] = await db.insert(techniciansTable).values(parsed.data).$returningId();
+  const [{ id }] = await db.insert(techniciansTable).values(parsed.data).returning({ id: techniciansTable.id });
   const [technician] = await db.select().from(techniciansTable).where(eq(techniciansTable.id, id));
   res.status(201).json(CreateTechnicianResponse.parse(technician));
 });
@@ -639,7 +639,7 @@ router.post("/plans/:id/subscribe", async (req, res): Promise<void> => {
         status: "active",
         monthlyValue,
       })
-      .$returningId();
+      .returning({ id: subscriptionsTable.id });
     await tx
       .update(protectionPlansTable)
       .set({ subscriberCount: plan.subscriberCount + 1 })
