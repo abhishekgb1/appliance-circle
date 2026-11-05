@@ -1,4 +1,4 @@
-# Appliance Circle — Version 2
+# Appliance Circle â€” Version 2
 
 Version 2 keeps the supplied React/Vite and Express/TypeScript workspace, booking workflow, technician directory, plans, sign-in and sign-up, and adds customer task allocation with status history. It is a separate project from Version 1.
 
@@ -11,7 +11,7 @@ Version 2 keeps the supplied React/Vite and Express/TypeScript workspace, bookin
 - Task assignment, deadlines, priority, progress states, and status history.
 - Customers can only read or update tasks assigned to their own account.
 - Customer search can be performed in the customer list endpoint (`GET /api/customers` is admin-only); task list and status filters are available in the task center.
-- MySQL persistence and environment-based admin setup.
+- PostgreSQL persistence and environment-based admin setup.
 
 ## Version 1 and Version 2
 
@@ -24,17 +24,17 @@ Version 2 keeps the supplied React/Vite and Express/TypeScript workspace, bookin
 
 ## Requirements and local setup
 
-Use Node.js 20+, pnpm 9+, and MySQL 8 (MariaDB 10.11+ is supported).
+Use Node.js 20+, pnpm 9+, and PostgreSQL 15+.
 
 1. Open this folder in VS Code and run `pnpm install`.
-2. Create a database named `appliance_circle` and a database user with permission to create and update tables.
+2. Create a PostgreSQL database named `appliance_circle` and a database user with permission to create and update tables. Neon is the recommended hosted provider; use its pooled connection string and require SSL.
 3. Copy `.env.local.example` to `.env` at the project root. Set `DATABASE_URL`, `ADMIN_EMAIL=abhishekgb644@gmail.com`, and a long unique `ADMIN_PASSWORD`. The password is read from the environment and is not stored in source.
 4. Run `pnpm --filter @workspace/db run push` to create/update tables.
 5. Start the API in one terminal with `pnpm --filter @workspace/api-server run dev`.
 6. Start the website in another terminal with `pnpm --filter @workspace/appliance-circle run dev`.
 7. Open `http://localhost:5173`. Sign in at `/login` or create a customer account at `/signup`. Customers can book repairs and track status/technician assignment at `/dashboard`; admin operations are at `/bookings`, with task allocation at `/tasks`.
 
-Customer signup and sign-in require the API and MySQL database to be running. During local development, the website proxies `/api` requests to `http://localhost:8080` by default (override with `API_PROXY_TARGET` if needed). Start MySQL, run the database push step above, then start the API and website. For a separately hosted API, set `VITE_API_BASE_URL` to its URL in the project-root `.env` before starting/building the website.
+Customer signup and sign-in require the API and PostgreSQL database to be running. During local development, the website proxies `/api` requests to `http://localhost:8080` by default (override with `API_PROXY_TARGET` if needed). Start PostgreSQL, run the database push step above, then start the API and website. For a separately hosted API, set `VITE_API_BASE_URL` to its URL in the project-root `.env` before starting/building the website.
 
 ## Importing the Version 1 customers
 
@@ -61,7 +61,7 @@ Set `ADMIN_PASSWORD` privately in `.env` before first login, or set a precompute
 - Build all workspaces: `pnpm build`
 - Build the production website: `pnpm --filter @workspace/appliance-circle run build`
 
-Deployment examples are in `V2-DEPLOYMENT.md` and `render.yaml`. Deploy the API with a persistent MySQL service, deploy the Vite output from `artifacts/appliance-circle/dist`, set production environment variables, and set the frontend `VITE_API_BASE_URL` to the API URL before building. Run the database push command once during deployment.
+Deployment examples are in `V2-DEPLOYMENT.md` and `render.yaml`. Deploy the API with a PostgreSQL service, deploy the Vite output from `artifacts/appliance-circle/dist`, set production environment variables, and set the frontend `VITE_API_BASE_URL` to the API URL before building. Run the database push command once during deployment.
 
 ## Known limits
 
