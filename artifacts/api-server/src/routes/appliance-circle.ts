@@ -186,7 +186,7 @@ router.post("/profile/password", requireUser, async (req, res): Promise<void> =>
   res.json({ message: "Password updated. Sign in again to continue." });
 });
 
-router.post("/payments/razorpay/order", async (req, res): Promise<void> => {
+router.post("/payments/razorpay/order", requireUser, async (req, res): Promise<void> => {
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   const planId = Number(req.body?.planId);
@@ -209,23 +209,28 @@ router.post("/payments/razorpay/order", async (req, res): Promise<void> => {
   const discountCap = Math.max(0, Number(process.env.FIRST_CUSTOMER_DISCOUNT_CAP_INR ?? 300));
   const discountInr = Math.min(Math.round(plan.price * discountPercent) / 100, discountCap);
   const payableInr = Math.max(0, plan.price - discountInr);
+  const amount = Math.round(payableInr * 100);
+  if (!Number.isSafeInteger(amount) || amount < 100) {
+    res.status(400).json({ error: "The payment amount must be at least â‚¹1." });
+    return;
+  }
   const response = await fetch("https://api.razorpay.com/v1/orders", {
     method: "POST",
     headers: {
       Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ amount: Math.round(payableInr * 100), currency: "INR", receipt: `circle-plan-${plan.id}-${Date.now()}`, notes: { plan_id: String(plan.id), customer_email: customerEmail, first_plan_discount_inr: String(discountInr) } }),
+    body: JSON.stringify({ amount, currency: "INR", receipt: `circle-plan-${plan.id}-${Date.now()}`, notes: { plan_id: String(plan.id), customer_email: customerEmail, first_plan_discount_inr: String(discountInr) } }),
   });
   const order = await response.json() as { id?: string; error?: { description?: string } };
   if (!response.ok || !order.id) {
     res.status(502).json({ error: order.error?.description ?? "Could not create payment order." });
     return;
   }
-  res.json({ orderId: order.id, amount: Math.round(payableInr * 100), currency: "INR", keyId, discountInr });
+  res.json({ orderId: order.id, amount, currency: "INR", keyId, discountInr });
 });
 
-router.post("/payments/razorpay/verify", async (req, res): Promise<void> => {
+router.post("/payments/razorpay/verify", requireUser, async (req, res): Promise<void> => {
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   const { orderId, paymentId, signature } = req.body ?? {};
