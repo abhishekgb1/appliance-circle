@@ -4,7 +4,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    buildCommand: pnpm install --frozen-lockfile && pnpm run build
+    buildCommand: pnpm install --no-frozen-lockfile && pnpm run build
     startCommand: pnpm --filter @workspace/api-server run start
     envVars:
       - key: NODE_ENV
@@ -29,7 +29,7 @@ services:
   - type: web
     name: appliance-circle-web
     runtime: static
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @workspace/appliance-circle run build
+    buildCommand: pnpm install --no-frozen-lockfile && pnpm --filter @workspace/appliance-circle run build
     staticPublishPath: artifacts/appliance-circle/dist/public
     envVars:
       - key: VITE_API_BASE_URL
