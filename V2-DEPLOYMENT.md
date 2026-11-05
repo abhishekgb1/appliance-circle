@@ -16,9 +16,9 @@ For the frontend, set `VITE_API_BASE_URL` to the deployed API origin and `VITE_G
 
 ## Deploy
 
-The repository includes `vercel.json` for the Vite frontend and `render.yaml` for the API. Deploy the repository to Vercel and Render, provision a MySQL database, then set the environment variables above in each service. Set `CORS_ORIGIN` to the final Vercel site URL and `VITE_API_BASE_URL` to the Render API URL, then redeploy the frontend. Configure Razorpay's allowed website and webhook settings in the Razorpay dashboard before switching from test to live keys.
+The repository's `render.yaml` defines both the Render API and the Vite static frontend. Connect the repository to Render as a Blueprint, then set the API environment variables marked `sync: false`. Set `CORS_ORIGIN` to the final Render static-site URL (for example, `https://appliance-circle-web.onrender.com`) and redeploy. The frontend is configured to call `https://appliance-circle-api.onrender.com`. Configure Razorpay's allowed website and webhook settings in the Razorpay dashboard before switching from test to live keys.
 
-The actual deployment still needs access to the user's Vercel, Render, database, Razorpay, and Google Analytics accounts.
+The actual deployment still needs access to the user's Render, database, Razorpay, and Google Analytics accounts.
 
 ## A/B testing later
 
