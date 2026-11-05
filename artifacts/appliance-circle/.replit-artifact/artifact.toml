@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Appliance Circle"
+description = "A service marketplace that helps homeowners book trusted appliance repairs and plumbing while helping local pros receive qualified leads and helping the platform earn from repair commissions."
+version = "1.0.0"
+id = "artifacts/appliance-circle"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25436
+
+[services.development]
+run = "pnpm --filter @workspace/appliance-circle run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/appliance-circle", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/appliance-circle/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25436"
+BASE_PATH = "/"

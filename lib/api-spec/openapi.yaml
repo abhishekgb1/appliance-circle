@@ -1,0 +1,460 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: appliance-circle
+    description: Appliance repair marketplace operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /dashboard-summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [appliance-circle]
+      summary: Get platform revenue summary
+      responses:
+        "200":
+          description: Revenue and operations summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [appliance-circle]
+      summary: List repair bookings
+      responses:
+        "200":
+          description: Repair bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [appliance-circle]
+      summary: Create a repair booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+  /bookings/{id}/status:
+    patch:
+      operationId: updateBookingStatus
+      tags: [appliance-circle]
+      summary: Update the booking status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingStatusUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Booking not found
+  /technicians:
+    get:
+      operationId: listTechnicians
+      tags: [appliance-circle]
+      summary: List available technicians
+      responses:
+        "200":
+          description: Technicians
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Technician"
+    post:
+      operationId: createTechnician
+      tags: [appliance-circle]
+      summary: Add a technician or plumber
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TechnicianInput"
+      responses:
+        "201":
+          description: Technician created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Technician"
+  /technicians/{id}:
+    delete:
+      operationId: deleteTechnician
+      tags: [appliance-circle]
+      summary: Remove a technician or plumber
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: Technician removed
+        "404":
+          description: Technician not found
+  /plans:
+    get:
+      operationId: listProtectionPlans
+      tags: [appliance-circle]
+      summary: List customer protection plans
+      responses:
+        "200":
+          description: Protection plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProtectionPlan"
+  /plans/{id}/subscribe:
+    post:
+      operationId: subscribeToPlan
+      tags: [appliance-circle]
+      summary: Start a protection plan subscription
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionInput"
+      responses:
+        "201":
+          description: Subscription created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    Booking:
+      type: object
+      properties:
+        id:
+          type: number
+        customerName:
+          type: string
+        serviceCategory:
+          type: string
+          enum: [appliance, plumbing]
+        applianceType:
+          type: string
+        issue:
+          type: string
+        address:
+          type: string
+        serviceDate:
+          type: string
+        timeSlot:
+          type: string
+        technicianName:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [new, scheduled, in_progress, completed]
+        diagnosisFee:
+          type: number
+        estimatedTotal:
+          type: [number, "null"]
+        commission:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - customerName
+        - serviceCategory
+        - applianceType
+        - issue
+        - address
+        - serviceDate
+        - timeSlot
+        - technicianName
+        - status
+        - diagnosisFee
+        - estimatedTotal
+        - commission
+        - createdAt
+    BookingInput:
+      type: object
+      properties:
+        customerName:
+          type: string
+          minLength: 2
+        serviceCategory:
+          type: string
+          enum: [appliance, plumbing]
+        applianceType:
+          type: string
+        issue:
+          type: string
+          minLength: 3
+        address:
+          type: string
+          minLength: 5
+        serviceDate:
+          type: string
+        timeSlot:
+          type: string
+      required:
+        - customerName
+        - serviceCategory
+        - applianceType
+        - issue
+        - address
+        - serviceDate
+        - timeSlot
+    BookingStatusUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [new, scheduled, in_progress, completed]
+      required:
+        - status
+    Technician:
+      type: object
+      properties:
+        id:
+          type: number
+        name:
+          type: string
+        trade:
+          type: string
+          enum: [appliance, plumbing]
+        specialty:
+          type: string
+        rating:
+          type: number
+        jobsCompleted:
+          type: number
+        serviceArea:
+          type: string
+        availability:
+          type: string
+      required:
+        - id
+        - name
+        - trade
+        - specialty
+        - rating
+        - jobsCompleted
+        - serviceArea
+        - availability
+    TechnicianInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+        trade:
+          type: string
+          enum: [appliance, plumbing]
+        specialty:
+          type: string
+          minLength: 2
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+        jobsCompleted:
+          type: number
+          minimum: 0
+        serviceArea:
+          type: string
+          minLength: 2
+        availability:
+          type: string
+          minLength: 2
+      required:
+        - name
+        - trade
+        - specialty
+        - rating
+        - jobsCompleted
+        - serviceArea
+        - availability
+    ProtectionPlan:
+      type: object
+      properties:
+        id:
+          type: number
+        name:
+          type: string
+        price:
+          type: number
+        cadence:
+          type: string
+        description:
+          type: string
+        benefits:
+          type: array
+          items:
+            type: string
+        subscriberCount:
+          type: number
+      required:
+        - id
+        - name
+        - price
+        - cadence
+        - description
+        - benefits
+        - subscriberCount
+    SubscriptionInput:
+      type: object
+      properties:
+        customerName:
+          type: string
+          minLength: 2
+        email:
+          type: string
+      required:
+        - customerName
+        - email
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: number
+        planId:
+          type: number
+        customerName:
+          type: string
+        email:
+          type: string
+        startedAt:
+          type: string
+        status:
+          type: string
+        monthlyValue:
+          type: number
+      required:
+        - id
+        - planId
+        - customerName
+        - email
+        - startedAt
+        - status
+        - monthlyValue
+    RevenuePoint:
+      type: object
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        jobs:
+          type: number
+      required:
+        - month
+        - revenue
+        - jobs
+    StatusBreakdown:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: number
+      required:
+        - status
+        - count
+    DashboardSummary:
+      type: object
+      properties:
+        revenueToday:
+          type: number
+        monthlyRevenue:
+          type: number
+        pendingLeads:
+          type: number
+        activeProtectionPlans:
+          type: number
+        commissionRate:
+          type: number
+        visitFee:
+          type: number
+        totalBookings:
+          type: number
+        revenueTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/RevenuePoint"
+        statusBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusBreakdown"
+      required:
+        - revenueToday
+        - monthlyRevenue
+        - pendingLeads
+        - activeProtectionPlans
+        - commissionRate
+        - visitFee
+        - totalBookings
+        - revenueTrend
+        - statusBreakdown
+

@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: appliance-circle-api
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm run build
+    startCommand: pnpm --filter @workspace/api-server run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: BASE_PATH
+        value: /
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: FIRST_CUSTOMER_DISCOUNT_PERCENT
+        value: "10"
+      - key: FIRST_CUSTOMER_DISCOUNT_CAP_INR
+        value: "300"
+      - key: PLATFORM_COMMISSION_PERCENT
+        value: "15"

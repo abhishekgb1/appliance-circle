@@ -1,0 +1,15 @@
+{
+  "buildCommand": "pnpm --filter @workspace/appliance-circle run build",
+  "outputDirectory": "artifacts/appliance-circle/dist/public",
+  "framework": null,
+  "env": {
+    "PORT": "3000",
+    "BASE_PATH": "/"
+  },
+  "rewrites": [
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
