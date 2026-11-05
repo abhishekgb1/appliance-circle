@@ -16,7 +16,7 @@ For the frontend, set `VITE_API_BASE_URL` to the deployed API origin and `VITE_G
 
 ## Deploy
 
-The repository's `render.yaml` defines both the Render API and the Vite static frontend. Connect the repository to Render as a Blueprint, then set the API environment variables marked `sync: false`. Set `CORS_ORIGIN` to the final Render static-site URL (for example, `https://appliance-circle-web.onrender.com`) and redeploy. The frontend is configured to call `https://appliance-circle-api.onrender.com`. Configure Razorpay's allowed website and webhook settings in the Razorpay dashboard before switching from test to live keys.
+The repository's `render.yaml` defines both the Render API and the Vite static frontend. Connect the repository to Render as a Blueprint, then set `DATABASE_URL`, `DATABASE_SSL`, and `CORS_ORIGIN`. Set `CORS_ORIGIN` to the final Render static-site URL (for example, `https://appliance-circle-web.onrender.com`). The frontend is configured to call `https://appliance-circle-api.onrender.com`. Customer sign-up and login work without administrator or payment credentials. To enable administrator login later, add `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` as API secrets. To enable plan checkout, add Razorpay test keys first, and configure Razorpay's allowed website and webhook settings before switching to live keys.
 
 The actual deployment still needs access to the user's Render, database, Razorpay, and Google Analytics accounts.
 
