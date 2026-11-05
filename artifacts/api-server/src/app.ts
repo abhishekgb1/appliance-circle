@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
 import type { NextFunction, Request, Response } from "express";
+import { resolve } from "node:path";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
@@ -34,6 +35,19 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+
+const frontendPath = resolve(process.cwd(), "../appliance-circle/dist/public");
+app.use(express.static(frontendPath));
+app.use((req, res, next) => {
+  if ((req.method !== "GET" && req.method !== "HEAD") || req.path === "/api" || req.path.startsWith("/api/")) {
+    next();
+    return;
+  }
+  res.sendFile("index.html", { root: frontendPath }, (error) => {
+    if (error) next(error);
+  });
+});
+
 app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) {
     next(error);
