@@ -1,15 +1,15 @@
-import { float, int, json, mysqlTable, text } from "drizzle-orm/mysql-core";
+import { doublePrecision, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
-export const protectionPlansTable = mysqlTable("protection_plans", {
-  id: int("id").autoincrement().primaryKey(),
+export const protectionPlansTable = pgTable("protection_plans", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  price: float("price").notNull(),
+  price: doublePrecision("price").notNull(),
   cadence: text("cadence").notNull(),
   description: text("description").notNull(),
-  benefits: json("benefits").$type<string[]>().notNull(),
-  subscriberCount: float("subscriber_count").notNull().default(0),
+  benefits: jsonb("benefits").$type<string[]>().notNull(),
+  subscriberCount: doublePrecision("subscriber_count").notNull().default(0),
 });
 
 export const insertProtectionPlanSchema = createInsertSchema(protectionPlansTable).omit({ id: true });

@@ -1,14 +1,14 @@
-import { float, int, mysqlTable, text, varchar } from "drizzle-orm/mysql-core";
+import { doublePrecision, pgTable, serial, text, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
-export const techniciansTable = mysqlTable("technicians", {
-  id: int("id").autoincrement().primaryKey(),
+export const techniciansTable = pgTable("technicians", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   trade: varchar("trade", { length: 40 }).notNull().default("appliance"),
   specialty: text("specialty").notNull(),
-  rating: float("rating").notNull(),
-  jobsCompleted: float("jobs_completed").notNull(),
+  rating: doublePrecision("rating").notNull(),
+  jobsCompleted: doublePrecision("jobs_completed").notNull(),
   serviceArea: text("service_area").notNull(),
   availability: text("availability").notNull(),
 });

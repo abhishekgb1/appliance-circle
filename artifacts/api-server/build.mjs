@@ -30,6 +30,7 @@ async function buildAll() {
     external: [
       "*.node",
       "sharp",
+      "pg",
       "better-sqlite3",
       "sqlite3",
       "canvas",
@@ -79,7 +80,6 @@ async function buildAll() {
       "kerberos",
       "leveldown",
       "miniflare",
-      "mysql2",
       "newrelic",
       "odbc",
       "piscina",

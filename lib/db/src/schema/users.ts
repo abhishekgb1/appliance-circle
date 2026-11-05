@@ -1,6 +1,6 @@
-import { boolean, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { boolean, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
-export const usersTable = mysqlTable("users", {
+export const usersTable = pgTable("users", {
   id: varchar("id", { length: 36 }).primaryKey(),
   email: varchar("email", { length: 254 }).notNull().unique(),
   passwordHash: varchar("password_hash", { length: 200 }).notNull(),
@@ -12,7 +12,7 @@ export const usersTable = mysqlTable("users", {
   active: boolean("active").notNull().default(true),
 });
 
-export const sessionsTable = mysqlTable("sessions", {
+export const sessionsTable = pgTable("sessions", {
   tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
   userId: varchar("user_id", { length: 36 }).notNull(),
   expiresAt: timestamp("expires_at").notNull(),

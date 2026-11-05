@@ -1,9 +1,9 @@
-import { date, float, int, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { date, doublePrecision, pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
-export const bookingsTable = mysqlTable("bookings", {
-  id: int("id").autoincrement().primaryKey(),
+export const bookingsTable = pgTable("bookings", {
+  id: serial("id").primaryKey(),
   customerId: varchar("customer_id", { length: 36 }),
   customerName: text("customer_name").notNull(),
   serviceCategory: varchar("service_category", { length: 40 }).notNull().default("appliance"),
@@ -14,9 +14,9 @@ export const bookingsTable = mysqlTable("bookings", {
   timeSlot: text("time_slot").notNull(),
   technicianName: text("technician_name"),
   status: varchar("status", { length: 20 }).notNull().default("new"),
-  diagnosisFee: float("diagnosis_fee").notNull().default(40),
-  estimatedTotal: float("estimated_total"),
-  commission: float("commission").notNull().default(0),
+  diagnosisFee: doublePrecision("diagnosis_fee").notNull().default(40),
+  estimatedTotal: doublePrecision("estimated_total"),
+  commission: doublePrecision("commission").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
