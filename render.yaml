@@ -37,7 +37,6 @@ services:
   - type: web
     name: appliance-circle-web
     runtime: static
-    region: singapore
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @workspace/appliance-circle run build
     staticPublishPath: artifacts/appliance-circle/dist/public
     envVars:
