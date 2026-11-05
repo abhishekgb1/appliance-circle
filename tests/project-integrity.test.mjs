@@ -4,6 +4,20 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
+test('database layer and customer importer use PostgreSQL', async () => {
+  const database = await read('lib/db/src/index.ts');
+  const config = await read('lib/db/drizzle.config.ts');
+  const usersSchema = await read('lib/db/src/schema/users.ts');
+  const importer = await read('artifacts/api-server/scripts/import-customers.mjs');
+  assert.match(database, /drizzle-orm\/node-postgres/);
+  assert.match(database, /connectionString: databaseUrl/);
+  assert.match(config, /dialect: "postgresql"/);
+  assert.match(usersSchema, /pgTable\("users"/);
+  assert.match(importer, /new pg\.Pool/);
+  assert.match(importer, /where email = \$1/i);
+  assert.doesNotMatch(database + config + importer, /mysql2|mysqlTable|dialect: "mysql"/);
+});
+
 test('customer migration requires an actual CSV export and does not seed fixture accounts', async () => {
   const importer = await read('artifacts/api-server/scripts/import-customers.mjs');
   const routes = await read('artifacts/api-server/src/routes/appliance-circle.ts');
