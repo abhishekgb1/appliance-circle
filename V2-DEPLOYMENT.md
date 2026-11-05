@@ -2,7 +2,7 @@
 
 ## What's new
 
-- First booking plan offer: configurable 10% discount, capped at ₹300 by default. It applies to the first plan purchase for an email address.
+- First booking plan offer: configurable 10% discount, capped at â‚¹300 by default. It applies to the first plan purchase for an email address.
 - Appliance protection quote request attached to repair bookings. This collects interest only; an insurer and policy terms must be configured before any coverage is sold.
 - Appliance book and maintenance reminders stored in the visitor's browser.
 - Razorpay hosted checkout for booking plans, with order creation and payment verification on the API server.
@@ -16,7 +16,7 @@ For the frontend, set `VITE_API_BASE_URL` to the deployed API origin and `VITE_G
 
 ## Deploy
 
-The repository's `render.yaml` defines a Render API web service that also serves the built Vite frontend from the same origin. Connect the repository to Render as a Blueprint, then set `DATABASE_URL` and `DATABASE_SSL`. Customer sign-up and login work without administrator or payment credentials. To enable administrator login later, add `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` as API secrets. To enable plan checkout, add Razorpay test keys first, and configure Razorpay's allowed website and webhook settings before switching to live keys.
+The repository's `render.yaml` defines a Render API web service that also serves the built Vite frontend from the same origin. Create a Neon PostgreSQL project, copy its pooled connection string into Render's `DATABASE_URL`, set `DATABASE_SSL=true`, and run `pnpm --filter @workspace/db run push` once with that same connection string to create the tables. This PostgreSQL database starts empty; existing MySQL data is not copied automatically. After changing dependencies, run `pnpm install` and commit the updated lockfile before deploying. Customer sign-up and login work without administrator or payment credentials. To enable administrator login later, add `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` as API secrets. To enable plan checkout, add Razorpay test keys first, and configure Razorpay's allowed website and webhook settings before switching to live keys.
 
 The actual deployment still needs access to the user's Render, database, Razorpay, and Google Analytics accounts.
 
