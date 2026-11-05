@@ -141,3 +141,15 @@ test('API development command uses a shell-portable startup script', async () =>
   const apiPackage = JSON.parse(await read('artifacts/api-server/package.json'));
   assert.equal(apiPackage.scripts.dev, 'pnpm run build && pnpm run start');
 });
+
+test('Razorpay checkout uses authenticated order and verification APIs with failure handling', async () => {
+  const routes = await read('artifacts/api-server/src/routes/appliance-circle.ts');
+  const plans = await read('artifacts/appliance-circle/src/pages/plans.tsx');
+  assert.match(routes, /router\.post\("\/payments\/razorpay\/order", requireUser/);
+  assert.match(routes, /router\.post\("\/payments\/razorpay\/verify", requireUser/);
+  assert.match(routes, /Number\.isSafeInteger\(amount\) \|\| amount < 100/);
+  assert.match(routes, /createHmac\("sha256", keySecret\)\.update\(`\$\{orderId\}\|\$\{paymentId\}`\)/);
+  assert.match(plans, /checkout\.on\('payment\.failed'/);
+  assert.equal((plans.match(/credentials: 'include'/g) ?? []).length, 2);
+  assert.doesNotMatch(plans, /RAZORPAY_KEY_SECRET/);
+});
