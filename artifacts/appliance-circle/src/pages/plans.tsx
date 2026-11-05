@@ -25,10 +25,10 @@ export default function Plans() {
     setPaying(true);
     try {
       const apiBase = import.meta.env.VITE_API_BASE_URL || '';
-      const orderResponse = await fetch(`${apiBase}/api/payments/razorpay/order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planId: selectedPlan.id, email: form.email }) });
+      const orderResponse = await fetch(`${apiBase}/api/payments/razorpay/order`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planId: selectedPlan.id, email: form.email }) });
       const order = await orderResponse.json();
       if (!orderResponse.ok) throw new Error(order.error || 'Could not start Razorpay checkout.');
-      if (order.discountInr > 0) setMessage(`First plan offer applied — you save ${formatMoney(order.discountInr)}.`);
+      if (order.discountInr > 0) setMessage(`First plan offer applied â€” you save ${formatMoney(order.discountInr)}.`);
       await new Promise<void>((resolve, reject) => {
         const existing = document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout]');
         const openCheckout = () => {
@@ -36,7 +36,7 @@ export default function Plans() {
           if (!RazorpayCheckout) { reject(new Error('Razorpay checkout could not load.')); return; }
           const checkout = new RazorpayCheckout({ key: order.keyId, amount: order.amount, currency: order.currency, name: 'Appliance Circle', description: selectedPlan.name, order_id: order.orderId, prefill: { name: form.customerName, email: form.email }, theme: { color: '#28574f' }, handler: async (result: any) => {
             try {
-              const verifyResponse = await fetch(`${apiBase}/api/payments/razorpay/verify`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: result.razorpay_order_id, paymentId: result.razorpay_payment_id, signature: result.razorpay_signature }) });
+              const verifyResponse = await fetch(`${apiBase}/api/payments/razorpay/verify`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: result.razorpay_order_id, paymentId: result.razorpay_payment_id, signature: result.razorpay_signature }) });
               const verification = await verifyResponse.json();
               if (!verifyResponse.ok || !verification.verified) throw new Error(verification.error || 'Payment verification failed.');
               trackEvent('payment_verified', { payment_provider: 'razorpay', plan_name: selectedPlan.name, amount_inr: order.amount / 100 });
@@ -45,6 +45,9 @@ export default function Plans() {
               reject(error instanceof Error ? error : new Error('Payment verification failed.'));
             }
           }, modal: { ondismiss: () => reject(new Error('Checkout closed before payment completed.')) } });
+          checkout.on('payment.failed', (failure: { error?: { description?: string } }) => {
+            reject(new Error(failure.error?.description || 'Razorpay payment failed. Please try again.'));
+          });
           checkout.open();
         };
         if (existing && (window as any).Razorpay) openCheckout();
@@ -99,14 +102,14 @@ export default function Plans() {
       </article>)}</div>
       <aside className="flex flex-col gap-4">
         <div className="paper-grid rounded-[24px] border border-border bg-[#e2eee6] p-6"><Sparkles size={20} className="text-[#478a7b]" /><h3 className="mt-7 font-display text-3xl leading-[.95] text-primary">Pay with confidence.</h3><p className="mt-4 text-sm leading-6 text-muted-foreground">Razorpay supports UPI, cards, and netbanking. We verify the payment before activating your booking plan.</p></div>
-        <div className="rounded-[24px] border border-border bg-card p-6"><p className="font-mono-ui text-[10px] uppercase tracking-[.16em] text-muted-foreground">Booking plan details</p><div className="mt-5 space-y-4"><Note title="₹99 monthly" text="Flexible booking access month to month." /><Note title="₹1,000 yearly" text="One annual payment for the best value." /><Note title="Appliance + plumbing" text="Use your plan for either trade." /></div></div>
+        <div className="rounded-[24px] border border-border bg-card p-6"><p className="font-mono-ui text-[10px] uppercase tracking-[.16em] text-muted-foreground">Booking plan details</p><div className="mt-5 space-y-4"><Note title="â‚¹99 monthly" text="Flexible booking access month to month." /><Note title="â‚¹1,000 yearly" text="One annual payment for the best value." /><Note title="Appliance + plumbing" text="Use your plan for either trade." /></div></div>
       </aside>
     </div>}
     {selectedPlan && <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-primary/40 p-5" role="dialog" aria-modal="true">
       <div className="w-full max-w-md rounded-[24px] border border-border bg-card p-6 shadow-2xl">
         <div className="mb-5 flex items-start justify-between"><div><p className="font-mono-ui text-[10px] uppercase tracking-[.16em] text-[#bd784f]">Secure Razorpay checkout</p><h2 className="mt-2 font-display text-3xl text-primary">{selectedPlan.name}</h2></div><button onClick={() => setSelected(null)} className="text-sm text-muted-foreground hover:text-primary" data-testid="button-close-plan-modal">Close</button></div>
         <div className="rounded-2xl border border-border bg-background p-4"><p className="text-sm text-muted-foreground">Plan total</p><p className="mt-1 font-display text-3xl text-primary">{formatMoney(selectedPlan.price)}</p><p className="mt-2 text-[11px] text-muted-foreground">Pay by UPI, card, or netbanking in Razorpay.</p></div>
-        <form onSubmit={submit} className="mt-5 space-y-4"><label className="block"><span className="mb-2 block text-xs font-semibold text-primary">Your name</span><input value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} className="w-full rounded-xl border border-input bg-background px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-secondary" placeholder="First and last name" data-testid="input-plan-name" /></label><label className="block"><span className="mb-2 block text-xs font-semibold text-primary">Email address</span><div className="relative"><Mail size={16} className="absolute left-3 top-3.5 text-muted-foreground" /><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-xl border border-input bg-background py-3 pl-9 pr-3.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-secondary" placeholder="you@example.com" data-testid="input-plan-email" /></div></label>{message && <p className="rounded-lg bg-[#fff0eb] px-3 py-2.5 text-xs leading-5 text-[#984c3a]" data-testid="status-booking-plan">{message}</p>}<button disabled={paying || activate.isPending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-60" data-testid="button-confirm-booking-plan">{paying ? 'Opening secure checkout…' : `Pay ${formatMoney(selectedPlan.price)} with Razorpay`}<ArrowRight size={16} /></button></form>
+        <form onSubmit={submit} className="mt-5 space-y-4"><label className="block"><span className="mb-2 block text-xs font-semibold text-primary">Your name</span><input value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} className="w-full rounded-xl border border-input bg-background px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-secondary" placeholder="First and last name" data-testid="input-plan-name" /></label><label className="block"><span className="mb-2 block text-xs font-semibold text-primary">Email address</span><div className="relative"><Mail size={16} className="absolute left-3 top-3.5 text-muted-foreground" /><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-xl border border-input bg-background py-3 pl-9 pr-3.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-secondary" placeholder="you@example.com" data-testid="input-plan-email" /></div></label>{message && <p className="rounded-lg bg-[#fff0eb] px-3 py-2.5 text-xs leading-5 text-[#984c3a]" data-testid="status-booking-plan">{message}</p>}<button disabled={paying || activate.isPending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-60" data-testid="button-confirm-booking-plan">{paying ? 'Opening secure checkoutâ€¦' : `Pay ${formatMoney(selectedPlan.price)} with Razorpay`}<ArrowRight size={16} /></button></form>
       </div>
     </div>}
   </AppShell>;
