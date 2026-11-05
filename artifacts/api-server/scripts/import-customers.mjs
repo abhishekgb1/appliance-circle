@@ -1,8 +1,19 @@
-import { createHash, randomBytes, scryptSync } from 'node:crypto';
+import { randomBytes, scryptSync } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import mysql from 'mysql2/promise';
 import 'dotenv/config';
+import pg from 'pg';
+
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL must be set.');
+}
+
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_SSL?.trim().toLowerCase() === 'true'
+    ? { rejectUnauthorized: true }
+    : false,
+});
 
 function parseCsv(text) {
   const rows = []; let row = [], field = '', quoted = false;
@@ -30,20 +41,19 @@ for (const [i, c] of records.entries()) {
   if (!c.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) throw new Error(`Invalid name or email on CSV row ${i + 2}.`);
   if (emails.has(c.email)) throw new Error(`Duplicate email in CSV: ${c.email}`); emails.add(c.email);
 }
-const pool = mysql.createPool(process.env.DATABASE_URL);
 const credentials = [];
 try {
   for (const c of records) {
-    const [existing] = await pool.execute('SELECT id FROM users WHERE email = ? LIMIT 1', [c.email]);
-    if (existing.length) {
-      await pool.execute('UPDATE users SET name = ?, phone = ?, address = ?, role = \'customer\', active = true WHERE email = ?', [c.name, c.phone || null, c.address || null, c.email]);
+    const existing = await pool.query('SELECT id FROM users WHERE email = $1 LIMIT 1', [c.email]);
+    if (existing.rowCount) {
+      await pool.query('UPDATE users SET name = $1, phone = $2, address = $3, role = \'customer\', active = true WHERE email = $4', [c.name, c.phone || null, c.address || null, c.email]);
       continue;
     }
     const password = randomBytes(18).toString('base64url');
     const salt = randomBytes(16); const hash = scryptSync(password, salt, 64);
     const passwordHash = `${salt.toString('hex')}:${hash.toString('hex')}`;
     const id = randomBytes(16).toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
-    await pool.execute('INSERT INTO users (id,email,password_hash,name,phone,address,role,active) VALUES (?,?,?,?,?,?,\'customer\',true)', [id, c.email, passwordHash, c.name, c.phone || null, c.address || null]);
+    await pool.query('INSERT INTO users (id,email,password_hash,name,phone,address,role,active) VALUES ($1,$2,$3,$4,$5,$6,\'customer\',true)', [id, c.email, passwordHash, c.name, c.phone || null, c.address || null]);
     credentials.push({ name: c.name, email: c.email, temporary_password: password });
   }
 } finally { await pool.end(); }
